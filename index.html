@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English Test Sprint</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #607080;
+      --paper: #fffdf8;
+      --line: #d8e0e6;
+      --blue: #2268d8;
+      --green: #188758;
+      --red: #c83a36;
+      --gold: #f2b632;
+      --sky: #d9ecff;
+      --mint: #d9f6e6;
+      --shadow: 0 18px 50px rgba(24, 45, 73, .16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 207, 92, .38), transparent 24%),
+        radial-gradient(circle at 84% 12%, rgba(74, 196, 157, .34), transparent 25%),
+        linear-gradient(180deg, #9bd8ff 0%, #d9f7d6 48%, #fff4c7 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto -5vw 0;
+      height: 25vh;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      background:
+        radial-gradient(ellipse at 10% 100%, #5cb66f 0 22%, transparent 23%),
+        radial-gradient(ellipse at 35% 100%, #4aa461 0 28%, transparent 29%),
+        radial-gradient(ellipse at 64% 100%, #67bd76 0 24%, transparent 25%),
+        radial-gradient(ellipse at 90% 100%, #4d9c5c 0 31%, transparent 32%);
+    }
+
+    body::after {
+      height: 10vh;
+      background: linear-gradient(180deg, transparent, rgba(61, 121, 75, .35));
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      width: min(1120px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 24px 0 36px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .badge {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff8a28, #f2b632);
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: 28px;
+      font-weight: 900;
+      transform: rotate(-4deg);
+      text-shadow: 0 2px 0 rgba(82, 45, 10, .28);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 3.5rem);
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      min-width: 96px;
+      padding: 10px 14px;
+      border: 2px solid rgba(23, 33, 43, .16);
+      border-radius: 8px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 8px 24px rgba(30, 58, 92, .08);
+      text-align: center;
+    }
+
+    .pill span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .pill strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.28rem;
+      line-height: 1.1;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage {
+      min-height: 620px;
+      padding: 22px;
+      border: 3px solid rgba(23, 33, 43, .14);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,250,225,.95)),
+        repeating-linear-gradient(45deg, rgba(34,104,216,.04) 0 12px, transparent 12px 24px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 12px 12px auto auto;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background:
+        linear-gradient(135deg, rgba(255, 196, 62, .45), rgba(255, 255, 255, 0)),
+        radial-gradient(circle, rgba(255, 196, 62, .45), transparent 68%);
+      opacity: .8;
+      pointer-events: none;
+    }
+
+    .stage.flash {
+      animation: flash .7s ease;
+    }
+
+    @keyframes flash {
+      0% { box-shadow: 0 0 0 rgba(242, 182, 50, 0), var(--shadow); }
+      45% { box-shadow: 0 0 0 18px rgba(255, 138, 40, .28), 0 0 42px rgba(242, 182, 50, .3), var(--shadow); }
+      100% { box-shadow: 0 0 0 rgba(242, 182, 50, 0), var(--shadow); }
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: .92rem;
+    }
+
+    .progress {
+      height: 16px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #eaf1f7;
+      overflow: hidden;
+      border: 2px solid rgba(23, 33, 43, .08);
+    }
+
+    .progress > div {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2268d8, #20a77a, #f2b632, #ff8a28);
+      transition: width .3s ease;
+    }
+
+    .type {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #17212b;
+      color: #fff;
+      font-weight: 900;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 0 rgba(23, 33, 43, .12);
+    }
+
+    .question-ja {
+      margin: 0 0 14px;
+      font-size: clamp(1.3rem, 2.7vw, 2rem);
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .prompt {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .sentence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 8px;
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      font-weight: 850;
+      line-height: 1.55;
+    }
+
+    .blank-input,
+    .answer-input {
+      min-height: 48px;
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .blank-input {
+      width: min(210px, 100%);
+      font-size: 1.1rem;
+      font-weight: 850;
+    }
+
+    .answer-input {
+      width: 100%;
+      margin-top: 12px;
+      font-size: 1.15rem;
+    }
+
+    .blank-input:focus,
+    .answer-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(34, 104, 216, .14);
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .word {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 2px solid #b9cad7;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #f4fbff);
+      color: var(--ink);
+      font-weight: 850;
+      box-shadow: 0 5px 12px rgba(28, 52, 80, .08);
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+
+    .word:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 18px rgba(28, 52, 80, .13);
+    }
+
+    .word:disabled {
+      opacity: .38;
+      cursor: default;
+    }
+
+    .build-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      min-height: 66px;
+      margin: 16px 0;
+      padding: 12px;
+      border: 2px dashed #b9cad7;
+      border-radius: 8px;
+      background: #f8fbfd;
+    }
+
+    .chosen {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: #17212b;
+      color: #fff;
+      font-weight: 850;
+    }
+
+    .chosen button {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #2268d8, #20a77a);
+      color: #fff;
+      box-shadow: 0 8px 0 rgba(23, 33, 43, .18), 0 14px 24px rgba(34, 104, 216, .22);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 rgba(23, 33, 43, .16), 0 18px 28px rgba(34, 104, 216, .24);
+    }
+
+    .secondary {
+      border: 1px solid #b9cad7;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .feedback {
+      min-height: 34px;
+      margin-top: 14px;
+      font-weight: 900;
+      line-height: 1.45;
+      font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+      padding: 10px 0;
+    }
+
+    .feedback.good {
+      color: #0f7a50;
+      animation: praisePop .36s ease;
+    }
+
+    .feedback.bad {
+      color: var(--red);
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel {
+      padding: 16px;
+      border: 3px solid rgba(23, 33, 43, .12);
+      border-radius: 8px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 10px 28px rgba(24, 45, 73, .09);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .bar {
+      height: 76px;
+      border-radius: 7px;
+      background: #dfe7ee;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: var(--fill, 0%);
+      background: linear-gradient(0deg, var(--green), var(--gold));
+      transition: height .35s ease;
+    }
+
+    .level-name {
+      min-height: 28px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-weight: 850;
+    }
+
+    .mascot {
+      min-height: 245px;
+      display: grid;
+      place-items: center;
+      padding: 8px 0;
+      background:
+        linear-gradient(180deg, rgba(217, 246, 230, .5), rgba(255, 244, 199, .45));
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .forest-team {
+      width: 246px;
+      height: 218px;
+      position: relative;
+    }
+
+    .boy {
+      width: 122px;
+      height: 122px;
+      position: absolute;
+      left: 62px;
+      top: 10px;
+      transition: transform .25s ease;
+      z-index: 3;
+    }
+
+    .stage.flash ~ .side .forest-team,
+    .boy.hyped {
+      animation: hop .62s ease;
+    }
+
+    @keyframes hop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-13px) rotate(-4deg); }
+      65% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    .head {
+      position: absolute;
+      left: 28px;
+      top: 12px;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #ffd6aa;
+      border: 3px solid #17212b;
+    }
+
+    .hair {
+      position: absolute;
+      left: 25px;
+      top: 6px;
+      width: 72px;
+      height: 32px;
+      border-radius: 48% 52% 45% 45%;
+      background: #223247;
+      transform: rotate(-7deg);
+    }
+
+    .eye {
+      position: absolute;
+      top: 37px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #17212b;
+    }
+
+    .eye.left { left: 47px; }
+    .eye.right { left: 71px; }
+
+    .mouth {
+      position: absolute;
+      left: 54px;
+      top: 56px;
+      width: 22px;
+      height: 11px;
+      border-bottom: 4px solid #17212b;
+      border-radius: 0 0 20px 20px;
+    }
+
+    .body {
+      position: absolute;
+      left: 31px;
+      top: 78px;
+      width: 62px;
+      height: 38px;
+      border-radius: 10px 10px 8px 8px;
+      background: #2268d8;
+      border: 3px solid #17212b;
+    }
+
+    .shirt-star {
+      position: absolute;
+      left: 56px;
+      top: 88px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      z-index: 4;
+    }
+
+    .arm {
+      position: absolute;
+      top: 82px;
+      width: 34px;
+      height: 10px;
+      border-radius: 999px;
+      background: #ffd6aa;
+      border: 3px solid #17212b;
+      transform-origin: center left;
+    }
+
+    .arm.left {
+      left: 8px;
+      transform: rotate(28deg);
+    }
+
+    .arm.right {
+      left: 80px;
+      transform: rotate(-38deg);
+    }
+
+    .fox {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--left);
+      top: var(--top);
+      z-index: 2;
+      animation: foxFloat 3.4s ease-in-out infinite;
+    }
+
+    .fox.child {
+      --size: 78px;
+      --left: 10px;
+      --top: 118px;
+      animation-delay: .4s;
+    }
+
+    .fox.parent {
+      --size: 104px;
+      --left: 140px;
+      --top: 94px;
+    }
+
+    .fox-body {
+      position: absolute;
+      left: 17%;
+      top: 42%;
+      width: 66%;
+      height: 46%;
+      border-radius: 48% 48% 42% 42%;
+      background: #f47b24;
+      border: 3px solid #17212b;
+    }
+
+    .fox-face {
+      position: absolute;
+      left: 20%;
+      top: 14%;
+      width: 60%;
+      height: 56%;
+      border-radius: 48% 48% 45% 45%;
+      background: #f47b24;
+      border: 3px solid #17212b;
+      z-index: 2;
+    }
+
+    .fox-face::before,
+    .fox-face::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      width: 34%;
+      height: 42%;
+      background: #f47b24;
+      border: 3px solid #17212b;
+      transform: rotate(45deg);
+      z-index: -1;
+    }
+
+    .fox-face::before {
+      left: -8%;
+    }
+
+    .fox-face::after {
+      right: -8%;
+    }
+
+    .fox-cheek {
+      position: absolute;
+      left: 18%;
+      bottom: 8%;
+      width: 64%;
+      height: 42%;
+      border-radius: 50% 50% 44% 44%;
+      background: #fff8e8;
+    }
+
+    .fox-eye {
+      position: absolute;
+      top: 41%;
+      width: 8%;
+      height: 8%;
+      border-radius: 50%;
+      background: #17212b;
+      z-index: 3;
+    }
+
+    .fox-eye.left {
+      left: 36%;
+    }
+
+    .fox-eye.right {
+      right: 36%;
+    }
+
+    .fox-nose {
+      position: absolute;
+      left: 45%;
+      top: 56%;
+      width: 10%;
+      height: 8%;
+      border-radius: 50%;
+      background: #17212b;
+      z-index: 3;
+    }
+
+    .fox-tail {
+      position: absolute;
+      right: -6%;
+      top: 45%;
+      width: 42%;
+      height: 28%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f47b24 0 68%, #fff8e8 69%);
+      border: 3px solid #17212b;
+      transform: rotate(-25deg);
+      transform-origin: 10% 70%;
+    }
+
+    @keyframes foxFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .combo-burst {
+      position: fixed;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(.75);
+      min-width: min(440px, calc(100vw - 34px));
+      padding: 18px 22px;
+      border: 4px solid #17212b;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff8d8, #ffd073 48%, #ff8a28);
+      color: #17212b;
+      text-align: center;
+      font-weight: 1000;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 18px 0 rgba(23, 33, 43, .16), 0 24px 60px rgba(90, 54, 12, .22);
+    }
+
+    .combo-burst.show {
+      animation: comboBoom 1.15s ease forwards;
+    }
+
+    .combo-burst strong {
+      display: block;
+      font-size: clamp(2.6rem, 10vw, 5.6rem);
+      line-height: .92;
+      text-shadow: 0 4px 0 rgba(255,255,255,.7);
+    }
+
+    .combo-burst span {
+      display: block;
+      margin-top: 8px;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+    }
+
+    @keyframes comboBoom {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(-7deg); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+      72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -60%) scale(.9) rotate(2deg); }
+    }
+
+    .sound-toggle {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 8px;
+      background: #17212b;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 7px 0 rgba(23, 33, 43, .16);
+    }
+
+    @keyframes praisePop {
+      0% { transform: scale(.92); opacity: .55; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .streak-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .streak-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e6edf3;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .piece {
+      position: absolute;
+      top: -18px;
+      width: 10px;
+      height: 16px;
+      background: var(--c);
+      opacity: .95;
+      animation: fall 1.15s ease-out forwards;
+      transform: rotate(var(--r));
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate3d(var(--x), 105vh, 0) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .finish {
+      display: grid;
+      gap: 18px;
+      align-content: center;
+      min-height: 520px;
+      text-align: center;
+    }
+
+    .finish h2 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4.3rem);
+      line-height: 1;
+    }
+
+    .finish p {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.15rem;
+      font-weight: 750;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 850px) {
+      .topbar,
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .hud {
+        justify-content: stretch;
+      }
+
+      .pill {
+        flex: 1;
+      }
+
+      .side {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: 560px;
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        width: min(100vw - 18px, 1120px);
+        padding-top: 12px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .badge {
+        width: 44px;
+        height: 44px;
+        font-size: 23px;
+      }
+
+      .sentence {
+        gap: 7px;
+      }
+
+      .blank-input {
+        width: 100%;
+      }
+
+      .primary,
+      .secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="combo-burst" id="comboBurst" aria-hidden="true"></div>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="badge">E</div>
+        <div>
+          <h1>English Test Sprint</h1>
+          <p class="subtitle">キツネの親子と一緒に、英語テストの森をクリアしよう。</p>
+        </div>
+      </div>
+      <div class="hud" aria-label="scoreboard">
+        <div class="pill"><span>Score</span><strong id="score">0</strong></div>
+        <div class="pill"><span>Streak</span><strong id="streak">0</strong></div>
+        <div class="pill"><span>Combo</span><strong id="combo">x1</strong></div>
+      </div>
+    </header>
+
+    <div class="main">
+      <section class="stage" id="stage" aria-live="polite">
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span id="progressText">Question 1 / 20</span>
+            <span id="kindText">穴埋め</span>
+          </div>
+          <div class="progress"><div id="progressBar"></div></div>
+        </div>
+        <div id="questionArea"></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>テンションメーター</h2>
+          <div class="meter" aria-hidden="true">
+            <div class="bar" id="bar1"></div>
+            <div class="bar" id="bar2"></div>
+            <div class="bar" id="bar3"></div>
+            <div class="bar" id="bar4"></div>
+            <div class="bar" id="bar5"></div>
+          </div>
+          <div class="level-name" id="levelName">ウォームアップ</div>
+        </section>
+
+        <section class="panel">
+          <h2>Fox Team</h2>
+          <div class="mascot">
+            <div class="forest-team" id="forestTeam" aria-label="キツネのぬいぐるみが好きな男の子とキツネの親子">
+              <div class="boy" id="boy">
+                <div class="hair"></div>
+                <div class="head"></div>
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="mouth"></div>
+                <div class="body"></div>
+                <div class="shirt-star">F</div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+              </div>
+              <div class="fox child" aria-hidden="true">
+                <div class="fox-tail"></div>
+                <div class="fox-body"></div>
+                <div class="fox-face">
+                  <div class="fox-cheek"></div>
+                  <div class="fox-eye left"></div>
+                  <div class="fox-eye right"></div>
+                  <div class="fox-nose"></div>
+                </div>
+              </div>
+              <div class="fox parent" aria-hidden="true">
+                <div class="fox-tail"></div>
+                <div class="fox-body"></div>
+                <div class="fox-face">
+                  <div class="fox-cheek"></div>
+                  <div class="fox-eye left"></div>
+                  <div class="fox-eye right"></div>
+                  <div class="fox-nose"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>BGM</h2>
+          <button class="sound-toggle" type="button" id="soundToggle">BGM ON</button>
+          <div class="level-name" id="soundLabel">やさしい森のBGM</div>
+        </section>
+
+        <section class="panel">
+          <h2>ミッション</h2>
+          <ul class="streak-list">
+            <li><span>3連続正解</span><strong id="m3">未達成</strong></li>
+            <li><span>5連続正解</span><strong id="m5">未達成</strong></li>
+            <li><span>全問クリア</span><strong id="mall">未達成</strong></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "あなたはどのように私たちの店に来ますか？私は歩いてきます。",
+        parts: ["", " do you come to our shop? I ", "."],
+        answers: ["How", "walk"],
+        accept: [["how"], ["walk"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "あなたはいつサッカーをしますか？私は毎週木曜日にサッカーをします。",
+        parts: ["", " do you play soccer? I play soccer ", " Thursdays."],
+        answers: ["When", "on"],
+        accept: [["when"], ["on"]]
+      },
+      {
+        type: "sort",
+        label: "並び替え",
+        ja: "あなたの誕生日はいつですか？",
+        words: ["birthday", "is", "when", "your", "?"],
+        answer: "When is your birthday?"
+      },
+      {
+        type: "sort",
+        label: "並び替え",
+        ja: "あなたはどのようにその公園に来ますか？",
+        words: ["do", "come", "how", "to", "you", "the park", "?"],
+        answer: "How do you come to the park?"
+      },
+      {
+        type: "sort",
+        label: "並び替え",
+        ja: "あなたはいつ英語のレッスンを受けますか？",
+        words: ["English lessons", "when", "take", "do", "you", "?"],
+        answer: "When do you take English lessons?"
+      },
+      {
+        type: "rewrite",
+        label: "作文",
+        ja: "次の英文のダブルクォーテーションをたずねる疑問文に書き換えなさい。",
+        prompt: 'You have music "on Mondays and Thursdays."',
+        answer: "When do you have music?"
+      },
+      {
+        type: "rewrite",
+        label: "作文",
+        ja: "次の英文のダブルクォーテーションをたずねる疑問文に書き換えなさい。",
+        prompt: 'You come to Nagoya "by bus".',
+        answer: "How do you come to Nagoya?"
+      },
+      {
+        type: "writing",
+        label: "作文",
+        ja: "（）内の語句を使って、次の日本語を英語にしなさい。",
+        prompt: "あなたはどのように私たちの学校に来ますか。（our school）",
+        answer: "How do you come to our school?"
+      },
+      {
+        type: "writing",
+        label: "作文",
+        ja: "（）内の語句を使って、次の日本語を英語にしなさい。",
+        prompt: "あなたはいつ日本語を勉強しますか。（study）",
+        answer: "When do you study Japanese?"
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "あなたはどのようにわかば市に来ますか？私は電車できます。",
+        parts: ["", " do you come to Wakaba city? I come ", " train."],
+        answers: ["How", "by"],
+        accept: [["how"], ["by"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "あなたはいつ漢字を勉強しますか？私は毎週金曜日に勉強します。",
+        parts: ["", " do you study kanji? I study ", " Fridays."],
+        answers: ["When", "on"],
+        accept: [["when"], ["on"]]
+      },
+      {
+        type: "sort",
+        label: "並び替え",
+        ja: "あなたはどのように日本に来ますか？",
+        words: ["do", "come", "you", "to Japan", "how", "?"],
+        answer: "How do you come to Japan?"
+      },
+      {
+        type: "sort",
+        label: "並び替え",
+        ja: "あなたはいつピアノを演奏しますか？",
+        words: ["do", "piano", "the", "you", "when", "play", "?"],
+        answer: "When do you play the piano?"
+      },
+      {
+        type: "rewrite",
+        label: "作文",
+        ja: "次の英文を下線部をたずねる疑問文に書き換えなさい。",
+        prompt: 'You come to Aichi "by train".',
+        answer: "How do you come to Aichi?"
+      },
+      {
+        type: "rewrite",
+        label: "作文",
+        ja: "次の英文を下線部をたずねる疑問文に書き換えなさい。",
+        prompt: 'You "draw comics" after dinner.',
+        answer: "What do you do after dinner?"
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "あなたの学校はこの近くですか？",
+        parts: ["Is your school ", " ", "?"],
+        answers: ["near", "here"],
+        accept: [["near"], ["here"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "私たちは放課後に野球をします。",
+        parts: ["We play baseball ", " ", "."],
+        answers: ["after", "school"],
+        accept: [["after"], ["school"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "私は自転車で学校に来ます。",
+        parts: ["I come to school ", " ", "."],
+        answers: ["by", "bike"],
+        accept: [["by"], ["bike", "bicycle"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "私は毎週日曜日にたいていアニメを見ます。",
+        parts: ["I ", " watch anime on Sundays."],
+        answers: ["usually"],
+        accept: [["usually"]]
+      },
+      {
+        type: "blank",
+        label: "穴埋め",
+        ja: "私はオンラインで中国語を勉強します。",
+        parts: ["I study Chinese ", "."],
+        answers: ["online"],
+        accept: [["online"]]
+      }
+    ];
+
+    const state = {
+      index: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      selected: [],
+      answered: false,
+      bgmWanted: true,
+      bgmPlaying: false
+    };
+
+    const questionArea = document.querySelector("#questionArea");
+    const progressText = document.querySelector("#progressText");
+    const kindText = document.querySelector("#kindText");
+    const progressBar = document.querySelector("#progressBar");
+    const scoreEl = document.querySelector("#score");
+    const streakEl = document.querySelector("#streak");
+    const comboEl = document.querySelector("#combo");
+    const stage = document.querySelector("#stage");
+    const boy = document.querySelector("#boy");
+    const forestTeam = document.querySelector("#forestTeam");
+    const levelName = document.querySelector("#levelName");
+    const confetti = document.querySelector("#confetti");
+    const comboBurst = document.querySelector("#comboBurst");
+    const soundToggle = document.querySelector("#soundToggle");
+    const soundLabel = document.querySelector("#soundLabel");
+    let audioContext;
+    let masterGain;
+    let bgmTimer;
+    let bgmStep = 0;
+
+    const normalize = (value) => value
+      .trim()
+      .toLowerCase()
+      .replace(/[？]/g, "?")
+      .replace(/\s+/g, " ")
+      .replace(/\s+\?/g, "?")
+      .replace(/\s+\./g, ".")
+      .replace(/[.。]+$/g, "")
+      .replace(/[?？]+$/g, "?");
+
+    function render() {
+      const q = questions[state.index];
+      state.selected = [];
+      state.answered = false;
+      progressText.textContent = `Question ${state.index + 1} / ${questions.length}`;
+      kindText.textContent = q.label;
+      progressBar.style.width = `${(state.index / questions.length) * 100}%`;
+      questionArea.innerHTML = "";
+
+      const type = document.createElement("div");
+      type.className = "type";
+      type.textContent = q.label === "穴埋め" ? "Fill in the blanks" : q.label === "並び替え" ? "Word order" : "Writing";
+      questionArea.append(type);
+
+      const ja = document.createElement("h2");
+      ja.className = "question-ja";
+      ja.textContent = q.ja;
+      questionArea.append(ja);
+
+      if (q.prompt) {
+        const prompt = document.createElement("p");
+        prompt.className = "prompt";
+        prompt.textContent = q.prompt;
+        questionArea.append(prompt);
+      }
+
+      if (q.type === "blank") renderBlank(q);
+      if (q.type === "sort") renderSort(q);
+      if (q.type === "rewrite" || q.type === "writing") renderWriting(q);
+
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      feedback.id = "feedback";
+      questionArea.append(feedback);
+      updateHud();
+      updateSoundLabel();
+    }
+
+    function renderBlank(q) {
+      const line = document.createElement("div");
+      line.className = "sentence";
+      q.parts.forEach((part, i) => {
+        if (part) line.append(document.createTextNode(part));
+        if (i < q.answers.length) {
+          const input = document.createElement("input");
+          input.className = "blank-input";
+          input.type = "text";
+          input.autocomplete = "off";
+          input.setAttribute("aria-label", `blank ${i + 1}`);
+          line.append(input);
+        }
+      });
+      questionArea.append(line);
+      renderActions(checkBlank);
+      line.querySelector("input")?.focus();
+    }
+
+    function renderSort(q) {
+      const build = document.createElement("div");
+      build.className = "build-line";
+      build.id = "buildLine";
+      build.textContent = "ここに単語をならべよう";
+      questionArea.append(build);
+
+      const bank = document.createElement("div");
+      bank.className = "word-bank";
+      q.words.forEach((word, i) => {
+        const button = document.createElement("button");
+        button.className = "word";
+        button.type = "button";
+        button.textContent = word;
+        button.dataset.index = i;
+        button.addEventListener("click", () => chooseWord(i, word));
+        bank.append(button);
+      });
+      questionArea.append(bank);
+      renderActions(checkSort, true);
+    }
+
+    function renderWriting(q) {
+      const input = document.createElement("input");
+      input.className = "answer-input";
+      input.type = "text";
+      input.autocomplete = "off";
+      input.placeholder = "英文を入力";
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") checkWriting();
+      });
+      questionArea.append(input);
+      renderActions(checkWriting);
+      input.focus();
+    }
+
+    function renderActions(checker, needsClear = false) {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const check = document.createElement("button");
+      check.className = "primary";
+      check.type = "button";
+      check.textContent = "答え合わせ";
+      check.addEventListener("click", checker);
+      actions.append(check);
+
+      if (needsClear) {
+        const clear = document.createElement("button");
+        clear.className = "secondary";
+        clear.type = "button";
+        clear.textContent = "ならべ直す";
+        clear.addEventListener("click", clearSort);
+        actions.append(clear);
+      }
+
+      const next = document.createElement("button");
+      next.className = "secondary";
+      next.type = "button";
+      next.id = "nextButton";
+      next.textContent = "次へ";
+      next.hidden = true;
+      next.addEventListener("click", nextQuestion);
+      actions.append(next);
+
+      questionArea.append(actions);
+    }
+
+    function chooseWord(index, word) {
+      if (state.answered) return;
+      const button = document.querySelector(`.word[data-index="${index}"]`);
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      state.selected.push({ index, word });
+      drawSelected();
+    }
+
+    function drawSelected() {
+      const build = document.querySelector("#buildLine");
+      build.innerHTML = "";
+      if (!state.selected.length) {
+        build.textContent = "ここに単語をならべよう";
+        return;
+      }
+      state.selected.forEach((item, selectedIndex) => {
+        const chip = document.createElement("span");
+        chip.className = "chosen";
+        chip.textContent = item.word;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `${item.word}を戻す`);
+        remove.addEventListener("click", () => removeWord(selectedIndex));
+        chip.append(remove);
+        build.append(chip);
+      });
+    }
+
+    function removeWord(selectedIndex) {
+      if (state.answered) return;
+      const [item] = state.selected.splice(selectedIndex, 1);
+      const button = document.querySelector(`.word[data-index="${item.index}"]`);
+      if (button) button.disabled = false;
+      drawSelected();
+    }
+
+    function clearSort() {
+      if (state.answered) return;
+      state.selected = [];
+      document.querySelectorAll(".word").forEach((button) => button.disabled = false);
+      drawSelected();
+    }
+
+    function checkBlank() {
+      const q = questions[state.index];
+      const values = [...document.querySelectorAll(".blank-input")].map((input) => normalize(input.value));
+      const ok = q.accept.every((answers, i) => answers.includes(values[i]));
+      finishCheck(ok, q.answers.join(" / "));
+    }
+
+    function checkSort() {
+      const q = questions[state.index];
+      const value = normalize(state.selected.map((item) => item.word).join(" "));
+      finishCheck(value === normalize(q.answer), q.answer);
+    }
+
+    function checkWriting() {
+      const q = questions[state.index];
+      const value = normalize(document.querySelector(".answer-input").value);
+      finishCheck(value === normalize(q.answer), q.answer);
+    }
+
+    function finishCheck(ok, answer) {
+      if (state.answered) return;
+      if (state.bgmWanted) startBgm();
+      state.answered = true;
+      const feedback = document.querySelector("#feedback");
+      const next = document.querySelector("#nextButton");
+      next.hidden = false;
+
+      document.querySelectorAll("input, .word").forEach((el) => {
+        el.disabled = true;
+      });
+
+      if (ok) {
+        state.streak += 1;
+        const combo = state.streak;
+        const scoreMultiplier = Math.min(5, Math.floor((state.streak - 1) / 2) + 1);
+        state.score += 100 * scoreMultiplier;
+        state.maxStreak = Math.max(state.maxStreak, state.streak);
+        feedback.className = "feedback good";
+        feedback.textContent = hypeMessage(combo);
+        playCorrectSound(combo);
+        celebrate(combo);
+        if (state.streak >= 2) showComboBurst(combo);
+      } else {
+        state.streak = 0;
+        feedback.className = "feedback bad";
+        feedback.textContent = `おしい。正解は ${answer}`;
+        playMissSound();
+      }
+
+      updateHud();
+    }
+
+    function hypeMessage(combo) {
+      const messages = [
+        "よっしゃ正解！キツネ親子もジャンプしてる！",
+        "ナイス連続！その調子、英語の森を抜けてる！",
+        "すごい！答え方がかなりシャープ！",
+        "最高！コンボの音が気持ちいい！",
+        "パーフェクト級！本番でもこの勢い！"
+      ];
+      const base = messages[Math.min(messages.length - 1, state.streak - 1)];
+      return combo >= 2 ? `${base}  ${combo} COMBO!` : base;
+    }
+
+    function celebrate(combo = 1) {
+      stage.classList.remove("flash");
+      boy.classList.remove("hyped");
+      forestTeam.classList.remove("hyped");
+      void stage.offsetWidth;
+      stage.classList.add("flash");
+      boy.classList.add("hyped");
+      forestTeam.classList.add("hyped");
+
+      const colors = ["#2268d8", "#20a77a", "#f2b632", "#ff8a28", "#ff6f91", "#17212b"];
+      const pieces = Math.min(120, 26 + state.streak * 7 + combo * 8);
+      for (let i = 0; i < pieces; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+        piece.style.setProperty("--x", `${(Math.random() - .5) * 220}px`);
+        piece.style.setProperty("--r", `${Math.random() * 180}deg`);
+        piece.style.animationDelay = `${Math.random() * .18}s`;
+        confetti.append(piece);
+        window.setTimeout(() => piece.remove(), 1400);
+      }
+    }
+
+    function showComboBurst(combo) {
+      comboBurst.classList.remove("show");
+      comboBurst.innerHTML = `<strong>${combo} COMBO</strong><span>キツネ親子の応援ボーナス！</span>`;
+      void comboBurst.offsetWidth;
+      comboBurst.classList.add("show");
+    }
+
+    function updateHud() {
+      scoreEl.textContent = state.score;
+      streakEl.textContent = state.streak;
+      comboEl.textContent = state.streak > 0 ? `${state.streak}` : "0";
+
+      const tension = Math.min(5, Math.ceil(state.streak / 2));
+      for (let i = 1; i <= 5; i += 1) {
+        document.querySelector(`#bar${i}`).style.setProperty("--fill", i <= tension ? "100%" : "0%");
+      }
+
+      const levels = ["ウォームアップ", "集中モード", "いい流れ", "本気モード", "無双モード", "ラストスパート"];
+      levelName.textContent = levels[Math.min(levels.length - 1, tension)];
+      document.querySelector("#m3").textContent = state.maxStreak >= 3 ? "達成" : "未達成";
+      document.querySelector("#m5").textContent = state.maxStreak >= 5 ? "達成" : "未達成";
+      document.querySelector("#mall").textContent = state.index >= questions.length - 1 && state.answered ? "あと少し" : "未達成";
+    }
+
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.035;
+        masterGain.connect(audioContext.destination);
+      }
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    }
+
+    function playTone(freq, start, length, volume = 0.055, type = "sine") {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(start);
+      osc.stop(start + length + 0.04);
+    }
+
+    function startBgm() {
+      if (!state.bgmWanted || state.bgmPlaying) return;
+      const ctx = getAudioContext();
+      state.bgmPlaying = true;
+      bgmStep = 0;
+      const melody = [392, 440, 523.25, 440, 349.23, 392, 440, 329.63];
+      const bass = [196, 220, 174.61, 196];
+      bgmTimer = window.setInterval(() => {
+        const now = ctx.currentTime + 0.02;
+        playTone(melody[bgmStep % melody.length], now, 0.32, 0.035, "sine");
+        if (bgmStep % 2 === 0) playTone(bass[(bgmStep / 2) % bass.length], now, 0.58, 0.022, "triangle");
+        bgmStep += 1;
+      }, 520);
+      updateSoundLabel();
+    }
+
+    function stopBgm() {
+      window.clearInterval(bgmTimer);
+      bgmTimer = undefined;
+      state.bgmPlaying = false;
+      updateSoundLabel();
+    }
+
+    function updateSoundLabel() {
+      soundToggle.textContent = state.bgmWanted ? "BGM OFF" : "BGM ON";
+      soundLabel.textContent = state.bgmPlaying ? "やさしい森のBGM 再生中" : "答え合わせでBGMが始まります";
+      if (!state.bgmWanted) soundLabel.textContent = "BGMは停止中";
+    }
+
+    function playCorrectSound(combo) {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime + 0.01;
+      playTone(523.25, now, 0.13, 0.075, "triangle");
+      playTone(659.25, now + 0.1, 0.14, 0.07, "triangle");
+      playTone(combo >= 2 ? 880 : 783.99, now + 0.2, 0.2, 0.072, "triangle");
+    }
+
+    function playMissSound() {
+      if (!audioContext) return;
+      const ctx = getAudioContext();
+      const now = ctx.currentTime + 0.01;
+      playTone(246.94, now, 0.18, 0.035, "sine");
+      playTone(220, now + 0.16, 0.2, 0.03, "sine");
+    }
+
+    soundToggle.addEventListener("click", () => {
+      state.bgmWanted = !state.bgmWanted;
+      if (state.bgmWanted) startBgm();
+      else stopBgm();
+      updateSoundLabel();
+    });
+
+    function nextQuestion() {
+      if (state.index < questions.length - 1) {
+        state.index += 1;
+        render();
+      } else {
+        showFinish();
+      }
+    }
+
+    function showFinish() {
+      progressBar.style.width = "100%";
+      progressText.textContent = `Question ${questions.length} / ${questions.length}`;
+      kindText.textContent = "Finish";
+      document.querySelector("#mall").textContent = "達成";
+      questionArea.innerHTML = `
+        <div class="finish">
+          <h2>Finish!</h2>
+          <p>スコア ${state.score} 点。最高連続正解は ${state.maxStreak}。How と When、by と on の使い分けまで一気に走り切りました。</p>
+          <div class="actions" style="justify-content:center">
+            <button class="primary" type="button" id="restart">もう一回チャレンジ</button>
+          </div>
+        </div>
+      `;
+      document.querySelector("#restart").addEventListener("click", restart);
+      celebrate();
+    }
+
+    function restart() {
+      state.index = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
